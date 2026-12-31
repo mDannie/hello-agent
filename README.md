@@ -22,7 +22,8 @@ A modular AI agent built with Python, `uv`, and the Google GenAI SDK (`gemini-3.
    Create a `.env` file in the project root:
    ```env
    GEMINI_API_KEY=your_api_key_here
-   ENTREZ_EMAIL=dannie.vision@gmail.com
+   ENTREZ_EMAIL=your_email_here
+
    ```
 4. **Run the agent & tests:**
    ```bash
