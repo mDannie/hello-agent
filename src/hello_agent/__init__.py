@@ -1,5 +1,8 @@
 import os
+from dotenv import load_dotenv
 from google import genai
+
+load_dotenv()
 
 def get_system_status() -> str:
     """A simple mock tool the agent can call."""
