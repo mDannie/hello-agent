@@ -1,4 +1,4 @@
-![CI](https://github.com)
+[![CI](https://github.com)](https://github.com)
 
 # Hello Agent (Bioinformatics LLM Agent)
 
