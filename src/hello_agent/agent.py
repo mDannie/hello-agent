@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from hello_agent.tools.genomics import (
     analyze_differential_expression,
     analyze_sequence,
@@ -34,13 +35,13 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
 
     try:
-        client = genai.Client(http_options={"timeout": 45})
-        response = client.models.generate_content(
+        client = genai.Client(api_key=api_key, http_options={"timeout": 60000})
+        chat = client.chats.create(
             model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config={
-                "system_instruction": SYSTEM_INSTRUCTION,
-                "tools": [
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTION,
+                thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
+                tools=[
                     get_system_status,
                     search_pubmed,
                     fetch_uniprot_protein,
@@ -49,8 +50,9 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
                     analyze_differential_expression,
                     predict_cancer_subtype,
                 ],
-            },
+            ),
         )
-        return response.text
+        response = chat.send_message(prompt)
+        return response.text or "Empty response from model."
     except Exception as e:
-        return f"Network/API timeout ({type(e).__name__}): Please check your internet connection and retry."
+        return f"ERROR ({type(e).__name__}): {e}"
