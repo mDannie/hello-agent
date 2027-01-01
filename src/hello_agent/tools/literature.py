@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 
 import requests
@@ -99,11 +100,23 @@ def fetch_uniprot_protein(query: str) -> str:
     """Query the live UniProtKB REST API for a protein, prioritizing reviewed human gene/accession matches."""
     url = "https://rest.uniprot.org/uniprotkb/search"
     cleaned = query.strip()
-    targeted_queries = [
-        f"(gene:{cleaned} OR accession:{cleaned}) AND organism_id:9606 AND reviewed:true",
-        f"({cleaned}) AND organism_id:9606 AND reviewed:true",
-        cleaned,
-    ]
+    is_accession = bool(
+        re.fullmatch(
+            r"[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}",
+            cleaned,
+            re.IGNORECASE,
+        )
+    )
+
+    if is_accession:
+        targeted_queries = [f"accession:{cleaned.upper()}"]
+    else:
+        gene_candidate = re.sub(r"\b(human|homo sapiens|protein|gene)\b", "", cleaned, flags=re.IGNORECASE).strip()
+        targeted_queries = [
+            f"gene_exact:{gene_candidate} AND organism_id:9606 AND reviewed:true",
+            f"({cleaned}) AND organism_id:9606 AND reviewed:true",
+            cleaned,
+        ]
 
     try:
         results = []
