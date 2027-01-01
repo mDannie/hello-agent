@@ -11,7 +11,7 @@ EVAL_DIR = Path(__file__).parent
 def load_all_cases() -> list[dict]:
     cases = []
     for path in sorted(EVAL_DIR.glob("*_evals.json")):
-        cases.extend(json.loads(path.read_text(encoding="utf-8")))
+        cases.extend(json.loads(path.read_text(encoding="utf-8-sig")))
     return cases
 
 

@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 from pathlib import Path
 
@@ -20,6 +20,13 @@ DEFAULT_KB = [
 ]
 
 
+def _resolve_kb_path(kb_path: Path | None = None) -> Path:
+    if kb_path is not None:
+        return kb_path
+    env_path = os.getenv("BIOMEDICAL_KB_PATH")
+    return Path(env_path) if env_path else KB_PATH
+
+
 def _configure_entrez() -> str | None:
     email = os.getenv("ENTREZ_EMAIL")
     if not email:
@@ -28,21 +35,23 @@ def _configure_entrez() -> str | None:
     return None
 
 
-def _load_kb(kb_path: Path = KB_PATH) -> list[dict]:
-    if not kb_path.exists():
-        kb_path.parent.mkdir(parents=True, exist_ok=True)
-        kb_path.write_text(json.dumps(DEFAULT_KB, indent=2), encoding="utf-8")
+def _load_kb(kb_path: Path | None = None) -> list[dict]:
+    target = _resolve_kb_path(kb_path)
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(DEFAULT_KB, indent=2), encoding="utf-8")
         return list(DEFAULT_KB)
-    return json.loads(kb_path.read_text(encoding="utf-8"))
+    return json.loads(target.read_text(encoding="utf-8-sig"))
 
 
-def _save_to_kb(pmid: str, title: str, abstract: str, kb_path: Path = KB_PATH) -> None:
-    kb = _load_kb(kb_path)
+def _save_to_kb(pmid: str, title: str, abstract: str, kb_path: Path | None = None) -> None:
+    target = _resolve_kb_path(kb_path)
+    kb = _load_kb(target)
     doc_id = f"PMID-{pmid}"
     if any(doc["id"] == doc_id for doc in kb):
         return
     kb.append({"id": doc_id, "topic": title, "content": abstract})
-    kb_path.write_text(json.dumps(kb, indent=2), encoding="utf-8")
+    target.write_text(json.dumps(kb, indent=2), encoding="utf-8")
 
 
 def search_pubmed(query: str, max_results: int = 3) -> str:
@@ -87,22 +96,32 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
 
 
 def fetch_uniprot_protein(query: str) -> str:
-    """Query the live UniProtKB REST API for a protein by gene/protein name or accession ID."""
+    """Query the live UniProtKB REST API for a protein, prioritizing reviewed human gene/accession matches."""
     url = "https://rest.uniprot.org/uniprotkb/search"
-    params = {
-        "query": query,
-        "format": "json",
-        "size": 1,
-    }
+    cleaned = query.strip()
+    targeted_queries = [
+        f"(gene_exact:{cleaned} OR accession:{cleaned}) AND organism_id:9606 AND reviewed:true",
+        f"({cleaned}) AND organism_id:9606 AND reviewed:true",
+        cleaned,
+    ]
+
     try:
-        response = requests.get(url, params=params, timeout=15)
-        response.raise_for_status()
-        results = response.json().get("results", [])
+        results = []
+        for q in targeted_queries:
+            response = requests.get(
+                url,
+                params={"query": q, "format": "json", "size": 1},
+                timeout=15,
+            )
+            response.raise_for_status()
+            results = response.json().get("results", [])
+            if results:
+                break
 
         if not results:
             return f"No UniProt entry found for '{query}'."
 
-        entry = results[0][0]
+        entry = results[0]
         accession = entry.get("primaryAccession", "N/A")
         protein_name = (
             entry.get("proteinDescription", {})
@@ -154,4 +173,3 @@ def query_biomedical_rag(question: str) -> str:
         for _, doc in scored_docs[:3]
     ]
     return "\n\n".join(top_docs)
-
