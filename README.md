@@ -1,4 +1,4 @@
-﻿# Hello Agent (Bioinformatics LLM Agent)
+# Hello Agent (Bioinformatics LLM Agent)
 
 [![CI](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml)
 
@@ -27,7 +27,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 | **Genomics & Subtyping** | `EVAL-006` – `EVAL-009` | DNA GC/Translation, Differential Expression, 4-Gene Subtype Demo | **4 / 4 (100.0%)** |
 | **Total Live Benchmark** | **`EVAL-001` – `EVAL-009`** | **All 6 Bioinformatics Tools** | **9 / 9 (100.0%)** |
 
-*(Note: CI also executes `uv run python evals/run_evals.py --mock` as an offline pipeline smoke test.)*
+*Live evals check both the expected keywords and that the expected tool was actually called. Each run is saved in `evals/results/`. CI runs 5 deterministic offline checks (genomics tools and local retrieval); the 4 network-dependent evals run live only.*
 
 ## Project Roadmap & Status
 

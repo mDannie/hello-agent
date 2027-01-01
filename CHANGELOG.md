@@ -1,0 +1,13 @@
+# Changelog
+
+## v0.2.0
+- Offline evals now call tools directly (real checks instead of a mock string)
+- Live evals verify that the expected tool was called; results saved to evals/results/
+- UniProt lookup falls back to broader queries when a query errors
+
+## v0.1.4
+- Normalize gene queries for human UniProt lookups
+
+## v0.1.0 - v0.1.3
+- Phases 0-2: PubMed, UniProt, local keyword retrieval, genomics tools, CI, 9-task eval suite
+- Test isolation for the local knowledge base; fail loudly on missing API key
