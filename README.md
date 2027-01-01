@@ -19,7 +19,7 @@ flowchart LR
 
 ## Evaluation Results
 
-Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.json` and `evals/genomics_evals.json`) on `gemini-3.5-flash-lite` (verified across 3 consecutive live runs on 2027-01-01):
+Evaluated against a 13-task bioinformatics benchmark (`evals/literature_evals.json`, `evals/genomics_evals.json`, and `evals/proteins_evals.json`) on `gemini-3.5-flash-lite` (verified across 3 consecutive live runs on 2027-01-01):
 
 | Benchmark Suite | Eval IDs | Domain / Tools Tested | Live Result (`gemini-3.5-flash-lite`) |
 | :--- | :--- | :--- | :---: |
@@ -28,7 +28,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 | **Proteins & Structure** | `EVAL-010` – `EVAL-012` | AlphaFold lookup, UniProt-to-AlphaFold chaining, invalid accession handling | **3 / 3 (100.0%)** |
 | **Total Live Benchmark** | **`EVAL-001` – `EVAL-009`** | **All 6 Bioinformatics Tools** | **9 / 9 (100.0%)** |
 
-*Live evals check both the expected keywords and that the expected tool was actually called. Each run is saved in `evals/results/`. CI runs 5 deterministic offline checks (genomics tools and local retrieval); the 4 network-dependent evals run live only.*
+*Live evals check both the expected keywords and that the expected tool was actually called. Each run is saved in `evals/results/`. CI runs 5 deterministic offline checks (genomics tools and local retrieval); the 8 network- or optional-extra-dependent evals run live (with `EVAL-013` skipped automatically when `--extra esm` is not installed).*
 
 ## Project Roadmap & Status
 
@@ -54,10 +54,12 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 
 ### Protein Tools (`src/hello_agent/tools/proteins.py`)
 * **`get_alphafold_structure`**: Queries the AlphaFold DB prediction API for a UniProt accession and reports mean pLDDT confidence, model version and download links. Structure files are not downloaded.
+
+### Protein Embedding Tools (`src/hello_agent/tools/embeddings.py`)
 * **`compare_protein_sequences`** *(optional `--extra esm`)*: Computes mean-pooled `facebook/esm2_t6_8M_UR50D` embedding cosine similarity between two protein sequences.
 
 #### ESM-2 Cosine Similarity Reference Calibration (`facebook/esm2_t6_8M_UR50D`)
-Because mean-pooled protein embeddings compress sequence-level signal, raw cosine similarities sit near `0.90?1.00` even for unrelated or shuffled sequences:
+Because mean-pooled protein embeddings compress sequence-level signal, raw cosine similarities sit near `0.90-1.00` even for unrelated or shuffled sequences:
 
 | Comparison Pair | Lengths | Cosine Similarity | Interpretation |
 | :--- | :---: | :---: | :--- |
