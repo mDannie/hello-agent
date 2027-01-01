@@ -42,10 +42,10 @@ flowchart LR
 | **Phase 0** | Core Agent, `uv`, CI | System status, strict grounding prompt | 1 | 100% (1/1) | Complete |
 | **Phase 1** | Literature & Databases | PubMed Entrez, UniProtKB, Self-Updating RAG | 5 | 100% (5/5) | Complete |
 | **Phase 2** | Genomics & Transcriptomics | Sequence analysis, Differential expression, TCGA classifier | 4 | 100% (4/4) | Complete |
-| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | 3 | 0% (0/3) *(Target: 100%)* | Planned |
-| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | 3 | 0% (0/3) *(Target: 100%)* | Planned |
-| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | 3 | 0% (0/3) *(Target: 100%)* | Planned |
-| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | 3 | 0% (0/3) *(Target: 100%)* | Planned |
+| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | 3 | 0% (0/3) | Planned |
+| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | 3 | 0% (0/3) | Planned |
+| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | 3 | 0% (0/3) | Planned |
+| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | 3 | 0% (0/3) | Planned |
 
 ## Setup & Run
 1. **Clone the repository:**
