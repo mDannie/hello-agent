@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 from pathlib import Path
 
@@ -11,34 +11,45 @@ DEFAULT_KB = [
     {
         "id": "DOC-001",
         "topic": "TP53 and Breast Cancer",
-        "content": "TP53 is the most frequently mutated gene in human breast cancer, especially in triple-negative breast cancer (TNBC), where somatic mutations occur in over 80% of cases.",
+        "content": (
+            "TP53 is the most frequently mutated gene in human breast cancer, "
+            "especially in triple-negative breast cancer (TNBC), where somatic "
+            "mutations occur in over 80% of cases."
+        ),
     }
 ]
 
 
-def _load_kb() -> list[dict]:
-    if not KB_PATH.exists():
-        KB_PATH.parent.mkdir(parents=True, exist_ok=True)
-        KB_PATH.write_text(json.dumps(DEFAULT_KB, indent=2), encoding="utf-8")
+def _configure_entrez() -> str | None:
+    email = os.getenv("ENTREZ_EMAIL")
+    if not email:
+        return "Error: ENTREZ_EMAIL environment variable is not set."
+    Entrez.email = email
+    return None
+
+
+def _load_kb(kb_path: Path = KB_PATH) -> list[dict]:
+    if not kb_path.exists():
+        kb_path.parent.mkdir(parents=True, exist_ok=True)
+        kb_path.write_text(json.dumps(DEFAULT_KB, indent=2), encoding="utf-8")
         return list(DEFAULT_KB)
-    return json.loads(KB_PATH.read_text(encoding="utf-8"))
+    return json.loads(kb_path.read_text(encoding="utf-8"))
 
 
-def _save_to_kb(pmid: str, title: str, abstract: str) -> None:
-    kb = _load_kb()
+def _save_to_kb(pmid: str, title: str, abstract: str, kb_path: Path = KB_PATH) -> None:
+    kb = _load_kb(kb_path)
     doc_id = f"PMID-{pmid}"
     if any(doc["id"] == doc_id for doc in kb):
         return
     kb.append({"id": doc_id, "topic": title, "content": abstract})
-    KB_PATH.write_text(json.dumps(kb, indent=2), encoding="utf-8")
+    kb_path.write_text(json.dumps(kb, indent=2), encoding="utf-8")
 
 
 def search_pubmed(query: str, max_results: int = 3) -> str:
-    """Search live PubMed for literature and automatically index new abstracts into the local knowledge base."""
-    email = os.getenv("ENTREZ_EMAIL")
-    if not email:
-        return "PubMed search failed: ENTREZ_EMAIL is not set in .env."
-    Entrez.email = email
+    """Search live NCBI PubMed for literature and index abstracts into the local keyword knowledge base."""
+    err = _configure_entrez()
+    if err:
+        return err
 
     try:
         search_handle = Entrez.esearch(db="pubmed", term=query, retmax=max_results)
@@ -49,7 +60,9 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
         if not pmids:
             return f"No PubMed articles found for query: '{query}'."
 
-        fetch_handle = Entrez.efetch(db="pubmed", id=",".join(pmids), rettype="abstract", retmode="xml")
+        fetch_handle = Entrez.efetch(
+            db="pubmed", id=",".join(pmids), rettype="abstract", retmode="xml"
+        )
         records = Entrez.read(fetch_handle)
         fetch_handle.close()
 
@@ -59,7 +72,11 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
             pmid = str(medline["PMID"])
             title = str(medline["Article"].get("ArticleTitle", "No title"))
             abstract_list = medline["Article"].get("Abstract", {}).get("AbstractText", [])
-            abstract = " ".join(str(part) for part in abstract_list) if abstract_list else "No abstract available."
+            abstract = (
+                " ".join(str(part) for part in abstract_list)
+                if abstract_list
+                else "No abstract available."
+            )
 
             _save_to_kb(pmid, title, abstract)
             articles.append(f"PMID: {pmid} | Title: {title}\nAbstract: {abstract[:350]}...")
@@ -70,30 +87,17 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
 
 
 def fetch_uniprot_protein(query: str) -> str:
-    """Search live UniProtKB for a protein by gene/protein name or accession ID and return function summary."""
-    host = "rest.uniprot.org"
-    url = f"https://{host}/uniprotkb/search"
-    if ":" in query:
-        formatted_query = query
-    else:
-        formatted_query = f"(gene_exact:{query} or accession:{query}) and organism_id:9606 and reviewed:true"
+    """Query the live UniProtKB REST API for a protein by gene/protein name or accession ID."""
+    url = "https://rest.uniprot.org/uniprotkb/search"
+    params = {
+        "query": query,
+        "format": "json",
+        "size": 1,
+    }
     try:
-        response = requests.get(
-            url,
-            params={"query": formatted_query, "format": "json", "size": 1},
-            timeout=10,
-        )
+        response = requests.get(url, params=params, timeout=15)
         response.raise_for_status()
         results = response.json().get("results", [])
-
-        if not results and formatted_query != query:
-            response = requests.get(
-                url,
-                params={"query": f"({query}) and reviewed:true", "format": "json", "size": 1},
-                timeout=10,
-            )
-            response.raise_for_status()
-            results = response.json().get("results", [])
 
         if not results:
             return f"No UniProt entry found for '{query}'."
@@ -127,7 +131,7 @@ def fetch_uniprot_protein(query: str) -> str:
 
 
 def query_biomedical_rag(question: str) -> str:
-    """Search the self-updating local biomedical knowledge base using keyword-based retrieval."""
+    """Search the local biomedical knowledge base via keyword-overlap retrieval."""
     kb = _load_kb()
     keywords = {word.lower().strip("?,.") for word in question.split() if len(word) > 2}
     scored_docs = []
@@ -139,8 +143,16 @@ def query_biomedical_rag(question: str) -> str:
             scored_docs.append((score, doc))
 
     if not scored_docs:
-        return "No matching documents found in the local knowledge base yet. Try searching PubMed first to auto-populate it."
+        return (
+            "No matching documents found in the local knowledge base. "
+            "Try searching PubMed first to populate it."
+        )
 
     scored_docs.sort(key=lambda x: x[0], reverse=True)
-    top_docs = [f"[{doc['id']}] {doc['topic']}: {doc['content'][:400]}" for _, doc in scored_docs[:3]]
+    top_docs = [
+        f"[{doc['id']}] {doc['topic']}: {doc['content'][:400]}"
+        for _, doc in scored_docs[:3]
+    ]
     return "\n\n".join(top_docs)
+
+

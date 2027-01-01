@@ -29,3 +29,8 @@ pythonpath = ["."]
 
 [tool.ruff.lint]
 ignore = ["BLE001"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]

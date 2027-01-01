@@ -1,16 +1,11 @@
 from unittest.mock import MagicMock, patch
 
-import hello_agent.tools.literature as lit_mod
-from hello_agent.tools.literature import (
-    fetch_uniprot_protein,
-    query_biomedical_rag,
-    search_pubmed,
-)
+from hello_agent.tools import literature
 
 
 def test_biomedical_rag(tmp_path, monkeypatch):
-    monkeypatch.setattr(lit_mod, "KB_PATH", tmp_path / "test_kb.json")
-    result = query_biomedical_rag("What role does TP53 play in breast cancer?")
+    monkeypatch.setattr(literature, "KB_PATH", tmp_path / "test_kb.json")
+    result = literature.query_biomedical_rag("What role does TP53 play in breast cancer?")
     assert "DOC-001" in result
     assert "triple-negative breast cancer" in result.lower()
 
@@ -22,15 +17,22 @@ def test_fetch_uniprot_mocked(mock_get):
         "results": [
             {
                 "primaryAccession": "P04637",
-                "proteinDescription": {"recommendedName": {"fullName": {"value": "Cellular tumor antigen p53"}}},
+                "proteinDescription": {
+                    "recommendedName": {"fullName": {"value": "Cellular tumor antigen p53"}}
+                },
                 "organism": {"scientificName": "Homo sapiens"},
-                "comments": [{"commentType": "FUNCTION", "texts": [{"value": "Acts as a tumor suppressor."}]}],
+                "comments": [
+                    {
+                        "commentType": "FUNCTION",
+                        "texts": [{"value": "Acts as a tumor suppressor."}],
+                    }
+                ],
             }
         ]
     }
     mock_get.return_value = mock_resp
 
-    result = fetch_uniprot_protein("TP53")
+    result = literature.fetch_uniprot_protein("TP53")
     assert "P04637" in result
     assert "Homo sapiens" in result
 
@@ -40,7 +42,8 @@ def test_fetch_uniprot_mocked(mock_get):
 @patch("hello_agent.tools.literature.Entrez.read")
 def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch, tmp_path, monkeypatch):
     monkeypatch.setenv("ENTREZ_EMAIL", "test@example.com")
-    monkeypatch.setattr(lit_mod, "KB_PATH", tmp_path / "test_kb.json")
+    monkeypatch.setattr(literature, "KB_PATH", tmp_path / "test_kb.json")
+
     mock_read.side_effect = [
         {"IdList": ["12345678"]},
         {
@@ -50,7 +53,9 @@ def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch, tmp_path, mo
                         "PMID": "12345678",
                         "Article": {
                             "ArticleTitle": "TP53 in Breast Cancer",
-                            "Abstract": {"AbstractText": ["TP53 mutations are common in TNBC."]},
+                            "Abstract": {
+                                "AbstractText": ["TP53 mutations are common in TNBC."]
+                            },
                         },
                     }
                 }
@@ -58,6 +63,6 @@ def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch, tmp_path, mo
         },
     ]
 
-    result = search_pubmed("TP53 breast cancer", max_results=1)
+    result = literature.search_pubmed("TP53 breast cancer", max_results=1)
     assert "12345678" in result
     assert "TP53 in Breast Cancer" in result
