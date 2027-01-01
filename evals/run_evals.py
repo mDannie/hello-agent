@@ -1,0 +1,33 @@
+import json
+import sys
+from pathlib import Path
+from hello_agent import run_agent
+
+EVAL_FILE = Path(__file__).parent / "literature_evals.json"
+
+def evaluate(use_live: bool = True) -> float:
+    cases = json.loads(EVAL_FILE.read_text(encoding="utf-8"))
+    passed = 0
+
+    print(f"Running {len(cases)} evals (live={use_live})...\n")
+    for case in cases:
+        response = run_agent(case["prompt"], use_live=use_live)
+        response_lower = response.lower()
+
+        if not use_live:
+            is_pass = "mock agent response" in response_lower
+        else:
+            is_pass = all(kw.lower() in response_lower for kw in case["expected_keywords"])
+
+        status = "PASS" if is_pass else "FAIL"
+        if is_pass:
+            passed += 1
+        print(f"[{status}] {case['id']} ({case['category']}): expected {case['expected_keywords']}")
+
+    score = (passed / len(cases)) * 100
+    print(f"\nFinal Eval Score: {passed}/{len(cases)} ({score:.1f}%)")
+    return score
+
+if __name__ == "__main__":
+    live_mode = "--mock" not in sys.argv
+    evaluate(use_live=live_mode)
