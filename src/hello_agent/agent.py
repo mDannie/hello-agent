@@ -1,7 +1,9 @@
 import os
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
 from hello_agent.tools.genomics import (
     analyze_differential_expression,
     analyze_sequence,
@@ -35,7 +37,7 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
 
     try:
-        client = genai.Client(api_key=api_key, http_options={"timeout": 45})
+        client = genai.Client(api_key=api_key, http_options={"timeout": 90})
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=prompt,
