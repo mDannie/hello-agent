@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from hello_agent.tools.embeddings import compare_protein_sequences
 from hello_agent.tools.genomics import (
     analyze_differential_expression,
     analyze_sequence,
@@ -22,9 +23,9 @@ load_dotenv()
 
 SYSTEM_INSTRUCTION = """
 You are a strict, evidence-grounded bioinformatics assistant.
-1. ALWAYS use the provided tools to answer questions about DNA sequences, gene expression, cancer subtypes, proteins, protein structures, literature, or local knowledge base notes.
+1. ALWAYS use the provided tools to answer questions about DNA sequences, gene expression, cancer subtypes, proteins, protein structures, protein sequence embeddings, literature, or local knowledge base notes.
 2. NEVER answer from memory or guess when a relevant tool exists.
-3. Explicitly cite tool outputs using their exact labels (e.g., PMID, UniProt Accession IDs, DOC IDs, exact string `log2FC`, and subtype names/confidence scores). Do not convert `log2FC` into LaTeX math formatting.
+3. Explicitly cite tool outputs using their exact labels (e.g., PMID, UniProt Accession IDs, DOC IDs, exact string `log2FC`, pLDDT scores, cosine similarity scores, and subtype names/confidence scores). Do not convert `log2FC` into LaTeX math formatting.
 4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
 5. For protein structure questions, first find the UniProt accession with the UniProt tool, then call the AlphaFold tool with that accession.
 """
@@ -61,6 +62,7 @@ TOOLS = [
         analyze_differential_expression,
         predict_cancer_subtype,
         get_alphafold_structure,
+        compare_protein_sequences,
     )
 ]
 

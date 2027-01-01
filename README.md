@@ -38,6 +38,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 | **Phase 1** | Literature & Databases (PubMed, UniProt, Keyword Retrieval) | 5 | **100% (5/5)** | Complete |
 | **Phase 2** | Genomics & Transcriptomics (Biopython, Welch's *t*-test, 4-Gene Demo) | 4 | **100% (4/4)** | Complete |
 | **Phase 3a** | Proteins & Structure (AlphaFold DB lookup) | 3 | **100% (3/3)** | Complete |
+| **Phase 3b** | Protein Sequence Embeddings (Optional ESM-2) | 1 | **100% (1/1)** | Complete |
 
 ## Capabilities & Tools
 
@@ -53,6 +54,16 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 
 ### Protein Tools (`src/hello_agent/tools/proteins.py`)
 * **`get_alphafold_structure`**: Queries the AlphaFold DB prediction API for a UniProt accession and reports mean pLDDT confidence, model version and download links. Structure files are not downloaded.
+* **`compare_protein_sequences`** *(optional `--extra esm`)*: Computes mean-pooled `facebook/esm2_t6_8M_UR50D` embedding cosine similarity between two protein sequences.
+
+#### ESM-2 Cosine Similarity Reference Calibration (`facebook/esm2_t6_8M_UR50D`)
+Because mean-pooled protein embeddings compress sequence-level signal, raw cosine similarities sit near `0.90?1.00` even for unrelated or shuffled sequences:
+
+| Comparison Pair | Lengths | Cosine Similarity | Interpretation |
+| :--- | :---: | :---: | :--- |
+| **Related:** Human p53 vs. Mouse p53 | 393 aa vs. 390 aa | **0.993** | True homologs |
+| **Distant:** Human p53 vs. Human Insulin | 393 aa vs. 110 aa | **0.919** | Unrelated proteins |
+| **Control:** Human p53 vs. Shuffled p53 (seed 42) | 393 aa vs. 393 aa | **0.955** | Amino-acid composition baseline |
 
 ## Setup & Installation
 
@@ -61,6 +72,8 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
    git clone https://github.com/mDannie/hello-agent.git
    cd hello-agent
    uv sync --dev
+   # Optional: include --extra esm for local ESM-2 sequence comparison
+   # uv sync --dev --extra esm
    ```
 
 2. **Configure environment variables:**

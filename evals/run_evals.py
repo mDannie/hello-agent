@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import sys
@@ -32,6 +33,17 @@ def _keywords_ok(text: str, case: dict) -> bool:
     return all(kw.lower() in text.lower() for kw in case["expected_keywords"])
 
 
+def _has_extra(extra: str | None) -> bool:
+    if not extra:
+        return True
+    if extra == "esm":
+        return (
+            importlib.util.find_spec("torch") is not None
+            and importlib.util.find_spec("transformers") is not None
+        )
+    return True
+
+
 def _save_results(records: list[dict], passed: int, ran: int) -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
@@ -58,6 +70,13 @@ def _evaluate(use_live: bool) -> float:
     for idx, case in enumerate(cases):
         missing: list[str] = []
         if use_live:
+            if not _has_extra(case.get("optional_extra")):
+                skipped += 1
+                print(
+                    f"[SKIP] {case['id']} ({case['category']}): "
+                    f"optional extra '{case['optional_extra']}' not installed"
+                )
+                continue
             if idx > 0:
                 time.sleep(5)
             agent.TOOL_CALLS.clear()
@@ -94,7 +113,7 @@ def _evaluate(use_live: bool) -> float:
 
     ran = len(cases) - skipped
     score = (passed / ran) * 100 if ran else 0.0
-    note = f" [{skipped} skipped: need network]" if skipped else ""
+    note = f" [{skipped} skipped]" if skipped else ""
     print(f"\nFinal Eval Score: {passed}/{ran} ({score:.1f}%){note}")
     if use_live:
         _save_results(records, passed, ran)

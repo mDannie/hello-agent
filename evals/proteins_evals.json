@@ -19,5 +19,13 @@
     "prompt": "Does AlphaFold have a predicted structure for the accession ZZZZZZ? Say clearly if it cannot be looked up.",
     "expected_keywords": ["valid"],
     "expected_tools": ["get_alphafold_structure"]
+  },
+  {
+    "id": "EVAL-013",
+    "category": "esm-optional",
+    "optional_extra": "esm",
+    "prompt": "Compare the protein sequences MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPS and MEEPQSDPSIEPPLSQETFSDLWKLLPENNVLSPLPS using ESM-2 embeddings.",
+    "expected_keywords": ["cosine similarity"],
+    "expected_tools": ["compare_protein_sequences"]
   }
 ]

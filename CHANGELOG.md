@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0
+- Added AlphaFold DB structure metadata & pLDDT confidence lookup tool (`get_alphafold_structure`)
+- Added optional ESM-2 (`facebook/esm2_t6_8M_UR50D`) protein sequence embedding comparison tool (`compare_protein_sequences`) under `--extra esm`
+- Added mocked unit tests (`test_proteins.py`, `test_embeddings.py`), live evals (`EVAL-010`?`EVAL-013`), and ESM-2 similarity calibration table in `README.md`
+
 ## v0.2.0
 - Offline evals now call tools directly (real checks instead of a mock string)
 - Live evals verify that the expected tool was called; results saved to evals/results/
