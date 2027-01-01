@@ -44,7 +44,12 @@ def analyze_sequence(seq: str) -> str:
 def analyze_differential_expression(expression_json: str) -> str:
     """Compute log2FC and unadjusted Welch's t-test p-value between tumor and normal expression arrays (demo tool)."""
     try:
-        data = json.loads(expression_json)
+        if isinstance(expression_json, str):
+            data = json.loads(expression_json)
+        elif isinstance(expression_json, list):
+            data = expression_json[0] if expression_json else {}
+        else:
+            data = expression_json
         results = []
         for gene, groups in data.items():
             tumor = np.array(groups["tumor"], dtype=float)

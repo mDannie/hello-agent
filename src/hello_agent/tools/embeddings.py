@@ -8,6 +8,9 @@ VALID_AMINO_ACIDS = set("ACDEFGHIKLMNPQRSTVWY")
 def _load_esm():
     """Load the ESM-2 model once (optional dependency, imported lazily)."""
     from transformers import AutoModel, AutoTokenizer
+    from transformers.utils import logging as hf_logging
+
+    hf_logging.set_verbosity_error()
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModel.from_pretrained(MODEL_NAME, add_pooling_layer=False)

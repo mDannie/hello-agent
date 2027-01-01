@@ -1,6 +1,7 @@
 import functools
 import logging
 import os
+import re
 import time
 
 from dotenv import load_dotenv
@@ -30,6 +31,7 @@ You are a strict, evidence-grounded bioinformatics assistant.
 3. Explicitly cite tool outputs using their exact labels (e.g., PMID, UniProt Accession IDs, DOC IDs, exact string `log2FC`, pLDDT scores, cosine similarity scores, and subtype names/confidence scores). Do not convert `log2FC` into LaTeX math formatting.
 4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
 5. For protein structure questions: if given a gene or protein name, first find its UniProt accession with the UniProt tool; if already given a candidate UniProt accession, call the AlphaFold tool directly with it.
+6. Format responses in clean, concise plain text using simple numbered sections and hyphen bullets?do not use raw markdown asterisks (**), hashtags (###), or backticks.
 """
 
 
@@ -69,6 +71,16 @@ TOOLS = [
 ]
 
 
+
+
+def format_clean(text: str) -> str:
+    """Strip raw markdown symbols so terminal and script outputs render cleanly."""
+    text = re.sub(r"^#{1,6}\s*", "", text, flags=re.MULTILINE)
+    text = text.replace("**", "").replace("`", "")
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
 def run_agent(prompt: str, use_live: bool = True) -> str:
     if not use_live:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
@@ -90,7 +102,7 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
                     tools=TOOLS,
                 ),
             )
-            return response.text or "Empty response from model."
+            return format_clean(response.text) if response.text else "Empty response from model."
         except Exception as e:
             last_error = f"ERROR ({type(e).__name__}): {e}"
             if attempt < 2:
