@@ -1,6 +1,6 @@
 ﻿# Hello Agent (Bioinformatics LLM Agent)
 
-[![CI](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml)
+[![CI](https://github.com)](https://github.com)
 
 Modular bioinformatics agent built with Python, `uv`, and the Google GenAI SDK (`gemini-3.5-flash-lite`), verified by automated GitHub Actions CI and an evaluation benchmark.
 
@@ -12,33 +12,22 @@ flowchart LR
     Agent --> PubMed[PubMed Entrez]
     Agent --> UniProt[UniProtKB REST API]
     Agent --> RAG[Keyword Retrieval]
-    Agent --> Genomics[Genomics Tools<br/>Biopython · SciPy · PAM50 Demo RF]
+    Agent --> Genomics[Genomics Tools<br/>Biopython · SciPy · 4-Gene Demo RF]
     PubMed -->|Auto-Index| KB[(Local KB JSON)]
     KB --> RAG
 ```
 
 ## Evaluation Results
 
-Evaluated against a 9-task bioinformatics benchmark covering DNA sequence analysis, differential expression, molecular subtype prediction, UniProt lookup, PubMed retrieval, and multi-tool orchestration:
+Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.json` and `evals/genomics_evals.json`) on `gemini-3.5-flash-lite` (verified across 3 consecutive live runs on 2027-01-01):
 
-| Mode | Model | Passed | Score | Status |
-| :--- | :--- | :---: | :---: | :---: |
-| **Live Evaluation** | `gemini-3.5-flash-lite` | **9 / 9** | **100.0%** | Complete |
-| **Mock CI Pipeline** | Offline Mock | **9 / 9** | **100.0%** | Complete |
-
-### Breakdown by Evaluation Case
-
-| Eval ID | Category | Expected Evidence | Live Result |
+| Benchmark Suite | Eval IDs | Domain / Tools Tested | Live Result (`gemini-3.5-flash-lite`) |
 | :--- | :--- | :--- | :---: |
-| `EVAL-001` | Keyword Retrieval (`rag`) | `TP53`, `triple-negative` | PASS |
-| `EVAL-002` | UniProt Lookup | `P04637` | PASS |
-| `EVAL-003` | UniProt Lookup | `P38398`, `Homo sapiens` | PASS |
-| `EVAL-004` | PubMed Search | `PMID` | PASS |
-| `EVAL-005` | Multi-Tool Orchestration | `TP53`, `P04637` | PASS |
-| `EVAL-006` | Sequence Analysis | `39`, `56.41` | PASS |
-| `EVAL-007` | Sequence Translation | `ACGCAT`, `MR` | PASS |
-| `EVAL-008` | Differential Expression | `UPREGULATED`, `log2FC` | PASS |
-| `EVAL-009` | Subtype Classifier | `Basal-like` | PASS |
+| **Literature & Retrieval** | `EVAL-001` – `EVAL-005` | Keyword Retrieval, UniProt API, PubMed Entrez, Multi-tool | **5 / 5 (100.0%)** |
+| **Genomics & Subtyping** | `EVAL-006` – `EVAL-009` | DNA GC/Translation, Differential Expression, 4-Gene Subtype Demo | **4 / 4 (100.0%)** |
+| **Total Live Benchmark** | **`EVAL-001` – `EVAL-009`** | **All 6 Bioinformatics Tools** | **9 / 9 (100.0%)** |
+
+*(Note: CI also executes `uv run python evals/run_evals.py --mock` as an offline pipeline smoke test.)*
 
 ## Project Roadmap & Status
 
@@ -46,24 +35,26 @@ Evaluated against a 9-task bioinformatics benchmark covering DNA sequence analys
 | :--- | :--- | :---: | :---: | :--- |
 | **Phase 0** | Core Agent, `uv`, `ruff`, CI | — | — | Complete |
 | **Phase 1** | Literature & Databases (PubMed, UniProt, Keyword Retrieval) | 5 | **100% (5/5)** | Complete |
-| **Phase 2** | Genomics & Transcriptomics (Biopython, Welch's *t*-test, PAM50 Demo) | 4 | **100% (4/4)** | Complete |
+| **Phase 2** | Genomics & Transcriptomics (Biopython, Welch's *t*-test, 4-Gene Demo) | 4 | **100% (4/4)** | Complete |
 
 ## Capabilities & Tools
 
 ### Genomics Tools (`src/hello_agent/tools/genomics.py`)
 * **`analyze_sequence`**: Computes sequence length, GC content (%), reverse complement, and protein translation via Biopython.
 * **`analyze_differential_expression`**: Computes `log2FC` and **unadjusted** Welch's *t*-test *p*-values between tumor and normal expression arrays (demo tool without FDR correction).
-* **`predict_cancer_subtype`**: **PAM50-style demo classifier** (`RandomForestClassifier` cached with `@lru_cache`) trained on synthetic centroids for `ESR1`, `PGR`, `ERBB2`, and `MKI67` (`Luminal A`, `HER2-enriched`, `Basal-like (TNBC)`).
+* **`predict_cancer_subtype`**: **4-gene ER/PR/HER2/Ki67 subtype demo classifier** (`RandomForestClassifier` cached with `@lru_cache`) trained on synthetic centroids for `ESR1`, `PGR`, `ERBB2`, and `MKI67` (`Luminal A`, `HER2-enriched`, `Basal-like (TNBC)`).
 
 ### Literature & Knowledge Tools (`src/hello_agent/tools/literature.py`)
 * **`search_pubmed`**: Queries live NCBI PubMed via `Bio.Entrez` and indexes retrieved abstracts into a local JSON knowledge base.
-* **`fetch_uniprot_protein`**: Queries the live UniProtKB REST API (`rest.uniprot.org/uniprotkb/search`) for protein accessions, names, organisms, and functional annotations.
+* **`fetch_uniprot_protein`**: Queries the live UniProtKB REST API (`rest.uniprot.org/uniprotkb/search`), prioritizing reviewed human (`organism_id:9606`) gene/accession matches.
 * **`query_biomedical_rag`**: Performs **keyword-overlap retrieval** across the local JSON knowledge base (`data/biomedical_kb.json`).
 
 ## Setup & Installation
 
-1. **Install dependencies:**
+1. **Clone and install dependencies:**
    ```bash
+   git clone https://github.com
+   cd hello-agent
    uv sync --dev
    ```
 
@@ -80,7 +71,7 @@ Evaluated against a 9-task bioinformatics benchmark covering DNA sequence analys
 # Run a single query via CLI
 uv run hello-agent "What is the UniProt accession and function of TP53?"
 
-# Run linter, isolated unit tests, and offline mock evals
+# Run linter, isolated unit tests, and pipeline smoke test
 uv run ruff check .
 uv run pytest
 uv run python evals/run_evals.py --mock

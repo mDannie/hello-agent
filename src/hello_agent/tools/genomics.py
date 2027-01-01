@@ -1,4 +1,4 @@
-import functools
+﻿import functools
 import json
 
 import numpy as np
@@ -70,12 +70,12 @@ def analyze_differential_expression(expression_json: str) -> str:
 
 
 @functools.lru_cache(maxsize=1)
-def _get_pam50_demo_model() -> RandomForestClassifier:
-    """Train and cache a lightweight PAM50-style demo classifier on synthetic centroids [ESR1, PGR, ERBB2, MKI67]."""
+def _get_subtype_demo_model() -> RandomForestClassifier:
+    """Train and cache a 4-gene ER/PR/HER2/Ki67 breast cancer subtype demo classifier on synthetic centroids."""
     rng = np.random.default_rng(42)
-    luminal_a = rng.normal(loc=[9.5, 8.8, 4.2, 3.1], scale=0.6, size=(30, 4))
-    her2_enriched = rng.normal(loc=[3.5, 2.8, 11.2, 7.5], scale=0.6, size=(30, 4))
-    basal_like = rng.normal(loc=[2.1, 1.9, 3.0, 9.8], scale=0.6, size=(30, 4))
+    luminal_a = rng.normal(loc=, scale=0.6, size=(30, 4))
+    her2_enriched = rng.normal(loc=, scale=0.6, size=(30, 4))
+    basal_like = rng.normal(loc=, scale=0.6, size=(30, 4))
 
     X = np.vstack([luminal_a, her2_enriched, basal_like])
     y = ["Luminal A"] * 30 + ["HER2-enriched"] * 30 + ["Basal-like (TNBC)"] * 30
@@ -86,16 +86,16 @@ def _get_pam50_demo_model() -> RandomForestClassifier:
 
 
 def predict_cancer_subtype(esr1: float, pgr: float, erbb2: float, mki67: float) -> str:
-    """Predict breast cancer molecular subtype using a PAM50-style demo classifier from log2 expression of ESR1, PGR, ERBB2, and MKI67."""
+    """Predict breast cancer molecular subtype using a 4-gene ER/PR/HER2/Ki67 demo classifier from log2 expression."""
     try:
-        clf = _get_pam50_demo_model()
+        clf = _get_subtype_demo_model()
         sample = np.array([[esr1, pgr, erbb2, mki67]], dtype=float)
-        pred = clf.predict(sample)[0]
-        probs = clf.predict_proba(sample)[0]
+        pred = clf.predict(sample)
+        probs = clf.predict_proba(sample)
         confidence = round(float(np.max(probs)) * 100, 1)
 
         return (
-            f"Predicted Subtype (PAM50-style demo): {pred} (Confidence: {confidence}%)\n"
+            f"Predicted Subtype (4-gene ER/PR/HER2/Ki67 demo): {pred} (Confidence: {confidence}%)\n"
             f"Input Biomarkers (log2 expr): ESR1={esr1}, PGR={pgr}, ERBB2={erbb2}, MKI67={mki67}"
         )
     except Exception as e:

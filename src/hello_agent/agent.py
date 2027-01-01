@@ -1,4 +1,4 @@
-import os
+﻿import os
 import time
 
 from dotenv import load_dotenv
@@ -26,22 +26,24 @@ You are a strict, evidence-grounded bioinformatics assistant.
 4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
 """
 
+
 def get_system_status() -> str:
     """Check if the agent system and tools are operational."""
     return "All systems operational."
 
+
 def run_agent(prompt: str, use_live: bool = True) -> str:
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key or not use_live:
+    if not use_live:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return "ERROR: GEMINI_API_KEY is not set. Add it to your .env file."
 
     last_error = ""
     for attempt in range(3):
         try:
-            client = genai.Client(
-                api_key=api_key,
-                http_options=types.HttpOptions(timeout=60_000),
-            )
+            client = genai.Client(api_key=api_key, http_options={"timeout": 60_000})
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=prompt,
