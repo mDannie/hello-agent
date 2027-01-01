@@ -1,4 +1,6 @@
 from unittest.mock import MagicMock, patch
+
+import hello_agent.tools.literature as lit_mod
 from hello_agent.tools.literature import (
     fetch_uniprot_protein,
     query_biomedical_rag,
@@ -6,7 +8,8 @@ from hello_agent.tools.literature import (
 )
 
 
-def test_biomedical_rag():
+def test_biomedical_rag(tmp_path, monkeypatch):
+    monkeypatch.setattr(lit_mod, "KB_PATH", tmp_path / "test_kb.json")
     result = query_biomedical_rag("What role does TP53 play in breast cancer?")
     assert "DOC-001" in result
     assert "triple-negative breast cancer" in result.lower()
@@ -35,7 +38,9 @@ def test_fetch_uniprot_mocked(mock_get):
 @patch("hello_agent.tools.literature.Entrez.efetch")
 @patch("hello_agent.tools.literature.Entrez.esearch")
 @patch("hello_agent.tools.literature.Entrez.read")
-def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch):
+def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch, tmp_path, monkeypatch):
+    monkeypatch.setenv("ENTREZ_EMAIL", "test@example.com")
+    monkeypatch.setattr(lit_mod, "KB_PATH", tmp_path / "test_kb.json")
     mock_read.side_effect = [
         {"IdList": ["12345678"]},
         {
