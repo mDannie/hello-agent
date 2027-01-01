@@ -61,9 +61,9 @@ def _get_tcga_subtype_model() -> RandomForestClassifier:
     """Train a lightweight reference classifier on PAM50 signature genes [ESR1, PGR, ERBB2, MKI67]."""
     rng = np.random.default_rng(42)
     # Synthetic TCGA-BRCA reference centroids: [ESR1, PGR, ERBB2, MKI67] (log2 TPM)
-    luminal_a = rng.normal(loc=[9.5, 8.2, 4.1, 3.0], scale=0.6, size=(30, 4))
-    her2_enriched = rng.normal(loc=[3.5, 2.8, 11.2, 7.5], scale=0.6, size=(30, 4))
-    basal_like = rng.normal(loc=[2.1, 1.9, 3.2, 9.8], scale=0.6, size=(30, 4))
+    luminal_a = rng.normal(loc=[9.5, 8.8, 3.2, 2.1], scale=0.6, size=(30, 4))
+    her2_enriched = rng.normal(loc=[3.1, 2.4, 10.2, 7.5], scale=0.6, size=(30, 4))
+    basal_like = rng.normal(loc=[2.0, 1.8, 3.0, 9.8], scale=0.6, size=(30, 4))
 
     X = np.vstack([luminal_a, her2_enriched, basal_like])
     y = ["Luminal A"] * 30 + ["HER2-enriched"] * 30 + ["Basal-like (TNBC)"] * 30
