@@ -69,22 +69,48 @@ flowchart TB
     P1 & P2 & P3 & P4 & P5 & P6 --> R[Grounded Scientific Response<br/><i>+ Eval Suite & Kaggle Notebooks</i>]
 ```
 
+### Repository Structure
+
+```text
+hello-agent/
+├── src/hello_agent/
+│   ├── __init__.py           # Public package exports (run_agent, get_system_status)
+│   ├── agent.py              # Core Gemini tool-calling loop & strict grounding prompt
+│   ├── cli.py                # CLI entry point (`uv run hello-agent`)
+│   └── tools/
+│       ├── __init__.py       # Tools subpackage initializer
+│       ├── literature.py     # PubMed (Entrez), UniProt REST API & local biomedical RAG
+│       └── genomics.py       # Biopython sequence analysis, differential expression & TCGA subtyping
+├── evals/
+│   ├── literature_evals.json # Benchmark prompts for literature & RAG tools (EVAL-001 to EVAL-005)
+│   ├── genomics_evals.json   # Benchmark prompts for genomics & subtype tools (EVAL-006 to EVAL-009)
+│   └── run_evals.py          # Automated live & mock benchmark runner across all *_evals.json files
+├── tests/
+│   ├── test_agent.py         # Agent & mock eval pipeline smoke tests
+│   ├── test_literature.py    # Offline unit tests for RAG & mocked PubMed/UniProt APIs
+│   └── test_genomics.py      # Unit tests for sequence analysis, DE & TCGA subtyping
+└── pyproject.toml            # Project dependencies, pytest config & CLI entry point
+```
+
 ## Evaluation Results
 
-| Phase | Module | Tools Included | Eval Tasks | Score | Status |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| **Phase 0** | Core Agent, `uv`, CI | System status, strict grounding prompt | 1 | 100% (1/1) | Complete |
-| **Phase 1** | Literature & Databases | PubMed Entrez, UniProtKB, Self-Updating RAG | 5 | 100% (5/5) | Complete |
-| **Phase 2** | Genomics & Transcriptomics | Sequence analysis, Differential expression, TCGA classifier | 4 | 100% (4/4) | Complete |
-| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | 3 | 0% (0/3) | Planned |
-| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | 3 | 0% (0/3) | Planned |
-| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | 3 | 0% (0/3) | Planned |
-| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | 3 | 0% (0/3) | Planned |
+Benchmarks are defined across `evals/literature_evals.json` and `evals/genomics_evals.json`, and executed via `evals/run_evals.py`.
+
+| Phase | Module | Tools Included | Eval Tasks | Mock Score | Live Score | Status |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **Phase 0** | Core Agent, `uv`, CI | System status, strict grounding prompt | 1 | 100% (1/1) | — | Complete |
+| **Phase 1** | Literature & Databases | PubMed Entrez, UniProtKB, Self-Updating RAG | 5 | 100% (5/5) | *Pending* | Complete |
+| **Phase 2** | Genomics & Transcriptomics | Sequence analysis, Differential expression, TCGA classifier | 4 | 100% (4/4) | *Pending* | Complete |
+| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | 3 | — | — | Planned |
+| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | 3 | — | — | Planned |
+| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | 3 | — | — | Planned |
+| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | 3 | — | — | Planned |
 
 ## Setup & Run
+
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/mDannie/hello-agent.git
    cd hello-agent
    ```
 2. **Install dependencies:**
