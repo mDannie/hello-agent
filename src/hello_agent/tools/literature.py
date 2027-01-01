@@ -4,8 +4,6 @@ from pathlib import Path
 import requests
 from Bio import Entrez
 
-Entrez.email = os.getenv("ENTREZ_EMAIL", "dannie.vision@gmail.com")
-
 KB_PATH = Path("data/biomedical_kb.json")
 
 DEFAULT_KB = [
@@ -35,7 +33,12 @@ def _save_to_kb(pmid: str, title: str, abstract: str) -> None:
 
 
 def search_pubmed(query: str, max_results: int = 3) -> str:
-    """Search live PubMed for literature and automatically index new abstracts into the local RAG database."""
+    """Search live PubMed for literature and automatically index new abstracts into the local knowledge base."""
+    email = os.getenv("ENTREZ_EMAIL")
+    if not email:
+        return "PubMed search failed: ENTREZ_EMAIL is not set in .env."
+    Entrez.email = email
+
     try:
         search_handle = Entrez.esearch(db="pubmed", term=query, retmax=max_results)
         search_results = Entrez.read(search_handle)
@@ -67,7 +70,7 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
 
 def fetch_uniprot_protein(query: str) -> str:
     """Search live UniProtKB for a protein by gene/protein name or accession ID and return function summary."""
-    url = "https://uniprot.org"
+    url = "https://rest.uniprot.org/uniprotkb/search"
     params = {
         "query": query,
         "format": "json",
@@ -110,7 +113,7 @@ def fetch_uniprot_protein(query: str) -> str:
 
 
 def query_biomedical_rag(question: str) -> str:
-    """Search the self-updating local biomedical knowledge base (RAG) for stored papers and notes."""
+    """Search the self-updating local biomedical knowledge base using keyword-based retrieval."""
     kb = _load_kb()
     keywords = {word.lower().strip("?,.") for word in question.split() if len(word) > 2}
     scored_docs = []
@@ -122,7 +125,7 @@ def query_biomedical_rag(question: str) -> str:
             scored_docs.append((score, doc))
 
     if not scored_docs:
-        return "No matching documents found in the local RAG database yet. Try searching PubMed first to auto-populate it."
+        return "No matching documents found in the local knowledge base yet. Try searching PubMed first to auto-populate it."
 
     scored_docs.sort(key=lambda x: x[0], reverse=True)
     top_docs = [f"[{doc['id']}] {doc['topic']}: {doc['content'][:400]}" for _, doc in scored_docs[:3]]

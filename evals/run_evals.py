@@ -1,5 +1,6 @@
 import json
 import sys
+import time
 from pathlib import Path
 from hello_agent.agent import run_agent
 
@@ -17,8 +18,11 @@ def evaluate(use_live: bool = True) -> float:
     cases = load_all_cases()
     passed = 0
 
-    print(f"Running {len(cases)} evals across {len(list(EVAL_DIR.glob('*_evals.json')))} files (live={use_live})...\n")
-    for case in cases:
+    print(f"Running {len(cases)} evals (live={use_live})...\n")
+    for idx, case in enumerate(cases):
+        if use_live and idx > 0:
+            time.sleep(5)  # Stay under Gemini free-tier 15 RPM limit
+
         response = run_agent(case["prompt"], use_live=use_live)
         response_lower = response.lower()
 
@@ -31,6 +35,8 @@ def evaluate(use_live: bool = True) -> float:
         if is_pass:
             passed += 1
         print(f"[{status}] {case['id']} ({case['category']}): expected {case['expected_keywords']}")
+        if not is_pass:
+            print(f"   -> Got: {response}\n")
 
     score = (passed / len(cases)) * 100 if cases else 0.0
     print(f"\nFinal Eval Score: {passed}/{len(cases)} ({score:.1f}%)")
