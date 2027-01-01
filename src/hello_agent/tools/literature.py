@@ -154,5 +154,3 @@ def query_biomedical_rag(question: str) -> str:
         for _, doc in scored_docs[:3]
     ]
     return "\n\n".join(top_docs)
-
-
