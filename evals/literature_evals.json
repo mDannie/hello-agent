@@ -28,29 +28,5 @@
     "category": "multi-tool",
     "prompt": "Check our local biomedical RAG notes on TP53 and also fetch its UniProt accession.",
     "expected_keywords": ["TP53", "P04637"]
-  },
-  {
-    "id": "EVAL-006",
-    "category": "genomics",
-    "prompt": "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG and report its length and GC content.",
-    "expected_keywords": ["39", "56.41"]
-  },
-  {
-    "id": "EVAL-007",
-    "category": "genomics",
-    "prompt": "What is the reverse complement and translation of ATGCGT?",
-    "expected_keywords": ["ACGCAT", "MR"]
-  },
-  {
-    "id": "EVAL-008",
-    "category": "genomics-de",
-    "prompt": "Run differential expression analysis on {\"ERBB2\": {\"tumor\": [11.2, 11.5, 11.0], \"normal\": [4.0, 4.2, 4.1]}} and state whether it is upregulated or downregulated.",
-    "expected_keywords": ["UPREGULATED", "log2FC"]
-  },
-  {
-    "id": "EVAL-009",
-    "category": "tcga-subtype",
-    "prompt": "Predict the TCGA breast cancer subtype for ESR1=2.0, PGR=1.8, ERBB2=3.1, MKI67=9.9.",
-    "expected_keywords": ["Basal-like"]
   }
 ]

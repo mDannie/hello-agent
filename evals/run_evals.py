@@ -1,15 +1,23 @@
 import json
 import sys
 from pathlib import Path
-from hello_agent import run_agent
+from hello_agent.agent import run_agent
 
-EVAL_FILE = Path(__file__).parent / "literature_evals.json"
+EVAL_DIR = Path(__file__).parent
+
+
+def load_all_cases() -> list[dict]:
+    cases = []
+    for path in sorted(EVAL_DIR.glob("*_evals.json")):
+        cases.extend(json.loads(path.read_text(encoding="utf-8")))
+    return cases
+
 
 def evaluate(use_live: bool = True) -> float:
-    cases = json.loads(EVAL_FILE.read_text(encoding="utf-8"))
+    cases = load_all_cases()
     passed = 0
 
-    print(f"Running {len(cases)} evals (live={use_live})...\n")
+    print(f"Running {len(cases)} evals across {len(list(EVAL_DIR.glob('*_evals.json')))} files (live={use_live})...\n")
     for case in cases:
         response = run_agent(case["prompt"], use_live=use_live)
         response_lower = response.lower()
@@ -24,9 +32,10 @@ def evaluate(use_live: bool = True) -> float:
             passed += 1
         print(f"[{status}] {case['id']} ({case['category']}): expected {case['expected_keywords']}")
 
-    score = (passed / len(cases)) * 100
+    score = (passed / len(cases)) * 100 if cases else 0.0
     print(f"\nFinal Eval Score: {passed}/{len(cases)} ({score:.1f}%)")
     return score
+
 
 if __name__ == "__main__":
     live_mode = "--mock" not in sys.argv
