@@ -1,4 +1,4 @@
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml)
 
 # Hello Agent (Bioinformatics LLM Agent)
 
