@@ -1,20 +1,18 @@
 [project]
 name = "hello-agent"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.3.2"
+description = "Evidence-grounded bioinformatics LLM agent with NCBI PubMed, UniProt, AlphaFold DB, ESM-2, and genomics tools"
 readme = "README.md"
-authors = [
-    { name = "mDannie", email = "dannie.vision@gmail.com" }
-]
+authors = [{ name = "mDannie" }]
 requires-python = ">=3.13"
 dependencies = [
     "biopython>=1.89",
     "google-genai>=3.12.0",
-    "pandas>=3.1.2",
-    "pytest>=9.2.0",
+    "numpy>=2.6.0",
     "python-dotenv>=1.2.5",
     "requests>=2.34.2",
     "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
 ]
 
 [project.scripts]
@@ -38,5 +36,6 @@ ignore = ["BLE001"]
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]

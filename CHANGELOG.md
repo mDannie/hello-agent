@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2
+- Cleaned up `pyproject.toml` metadata (`version = "0.3.2"`, real package description, removed personal email from `authors`)
+- Moved `pytest` to `dev` dependencies, removed unused `pandas`, and declared direct dependencies (`numpy`, `scipy`)
+- Updated `README.md` live benchmark note to report exact run variance (`13/13` latest, `12/13` prior) and added `.gitattributes` for consistent LF line endings
+
 ## v0.3.1
 - Fixed `hello-agent` CLI entry point (`cli.py`) to forward command-line prompt arguments to `run_agent` instead of running a hardcoded query
 - Silenced Hugging Face pooler initialization warning in `embeddings.py` (`add_pooling_layer=False`)

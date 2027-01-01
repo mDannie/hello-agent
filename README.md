@@ -19,7 +19,7 @@ flowchart LR
 
 ## Evaluation Results
 
-Evaluated against a 13-task bioinformatics benchmark (`evals/literature_evals.json`, `evals/genomics_evals.json`, and `evals/proteins_evals.json`) on `gemini-3.5-flash-lite` (verified across 3 consecutive live runs on 2027-01-01):
+Evaluated against a 13-task bioinformatics benchmark (`evals/literature_evals.json`, `evals/genomics_evals.json`, and `evals/proteins_evals.json`) on `gemini-3.5-flash-lite` (latest live run **13/13** (2027-01-01); previous run **12/13**; all run logs committed in `evals/results/`
 
 | Benchmark Suite | Eval IDs | Domain / Tools Tested | Live Result (`gemini-3.5-flash-lite`) |
 | :--- | :--- | :--- | :---: |
