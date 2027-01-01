@@ -100,7 +100,7 @@ def fetch_uniprot_protein(query: str) -> str:
     url = "https://rest.uniprot.org/uniprotkb/search"
     cleaned = query.strip()
     targeted_queries = [
-        f"(gene_exact:{cleaned} OR accession:{cleaned}) AND organism_id:9606 AND reviewed:true",
+        f"(gene:{cleaned} OR accession:{cleaned}) AND organism_id:9606 AND reviewed:true",
         f"({cleaned}) AND organism_id:9606 AND reviewed:true",
         cleaned,
     ]
