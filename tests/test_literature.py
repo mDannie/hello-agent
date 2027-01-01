@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock, patch
+﻿from unittest.mock import MagicMock, patch
 
 from hello_agent.tools import literature
 
@@ -66,3 +66,4 @@ def test_search_pubmed_mocked(mock_read, mock_esearch, mock_efetch, tmp_path, mo
     result = literature.search_pubmed("TP53 breast cancer", max_results=1)
     assert "12345678" in result
     assert "TP53 in Breast Cancer" in result
+

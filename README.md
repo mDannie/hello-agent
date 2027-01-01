@@ -1,6 +1,6 @@
 ﻿# Hello Agent (Bioinformatics LLM Agent)
 
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mDannie/hello-agent/actions/workflows/ci.yml)
 
 Modular bioinformatics agent built with Python, `uv`, and the Google GenAI SDK (`gemini-3.5-flash-lite`), verified by automated GitHub Actions CI and an evaluation benchmark.
 
@@ -53,7 +53,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 
 1. **Clone and install dependencies:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/mDannie/hello-agent.git
    cd hello-agent
    uv sync --dev
    ```
@@ -79,3 +79,4 @@ uv run python evals/run_evals.py --mock
 # Run live evaluations against Gemini 3.5 Flash-Lite
 uv run python evals/run_evals.py
 ```
+

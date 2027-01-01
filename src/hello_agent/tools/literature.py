@@ -102,7 +102,7 @@ def fetch_uniprot_protein(query: str) -> str:
         if not results:
             return f"No UniProt entry found for '{query}'."
 
-        entry = results[0]
+        entry = results[0][0]
         accession = entry.get("primaryAccession", "N/A")
         protein_name = (
             entry.get("proteinDescription", {})
@@ -154,3 +154,4 @@ def query_biomedical_rag(question: str) -> str:
         for _, doc in scored_docs[:3]
     ]
     return "\n\n".join(top_docs)
+

@@ -73,9 +73,9 @@ def analyze_differential_expression(expression_json: str) -> str:
 def _get_subtype_demo_model() -> RandomForestClassifier:
     """Train and cache a 4-gene ER/PR/HER2/Ki67 breast cancer subtype demo classifier on synthetic centroids."""
     rng = np.random.default_rng(42)
-    luminal_a = rng.normal(loc=, scale=0.6, size=(30, 4))
-    her2_enriched = rng.normal(loc=, scale=0.6, size=(30, 4))
-    basal_like = rng.normal(loc=, scale=0.6, size=(30, 4))
+    luminal_a = rng.normal(loc=(8.5, 7.8, 3.2, 2.5), scale=0.6, size=(30, 4))
+    her2_enriched = rng.normal(loc=(3.0, 2.5, 9.5, 6.5), scale=0.6, size=(30, 4))
+    basal_like = rng.normal(loc=(2.1, 1.9, 3.0, 9.2), scale=0.6, size=(30, 4))
 
     X = np.vstack([luminal_a, her2_enriched, basal_like])
     y = ["Luminal A"] * 30 + ["HER2-enriched"] * 30 + ["Basal-like (TNBC)"] * 30
@@ -90,8 +90,8 @@ def predict_cancer_subtype(esr1: float, pgr: float, erbb2: float, mki67: float) 
     try:
         clf = _get_subtype_demo_model()
         sample = np.array([[esr1, pgr, erbb2, mki67]], dtype=float)
-        pred = clf.predict(sample)
-        probs = clf.predict_proba(sample)
+        pred = clf.predict(sample)[0]
+        probs = clf.predict_proba(sample)[0]
         confidence = round(float(np.max(probs)) * 100, 1)
 
         return (

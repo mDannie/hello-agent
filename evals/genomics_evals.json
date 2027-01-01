@@ -3,7 +3,7 @@
     "id": "EVAL-006",
     "category": "genomics-seq",
     "prompt": "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG and report its length and GC content.",
-    "expected_keywords":
+    "expected_keywords": ["39", "56.41"]
   },
   {
     "id": "EVAL-007",
@@ -14,7 +14,7 @@
   {
     "id": "EVAL-008",
     "category": "genomics-de",
-    "prompt": "Run differential expression analysis on {\"ERBB2\": {\"tumor\":, \"normal\":}} and state whether it is upregulated or downregulated.",
+    "prompt": "Run differential expression analysis on {\"ERBB2\": {\"tumor\": [9.1, 9.5, 9.3], \"normal\": [3.2, 3.0, 3.4]}} and state whether it is upregulated or downregulated.",
     "expected_keywords": ["UPREGULATED", "log2FC"]
   },
   {
