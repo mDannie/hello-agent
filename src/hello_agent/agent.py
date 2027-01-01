@@ -1,9 +1,7 @@
 import os
-
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-
 from hello_agent.tools.genomics import (
     analyze_differential_expression,
     analyze_sequence,
@@ -21,7 +19,7 @@ SYSTEM_INSTRUCTION = """
 You are a strict, evidence-grounded bioinformatics assistant.
 1. ALWAYS use the provided tools to answer questions about DNA sequences, gene expression, cancer subtypes, proteins, literature, or local knowledge base notes.
 2. NEVER answer from memory or guess when a relevant tool exists.
-3. Explicitly cite tool outputs in your response (e.g., PMID numbers, UniProt Accession IDs, DOC IDs, log2FC values, or subtype confidence scores).
+3. Explicitly cite tool outputs using their exact labels (e.g., PMID, UniProt Accession IDs, DOC IDs, exact string `log2FC`, and subtype names/confidence scores). Do not convert `log2FC` into LaTeX math formatting.
 4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
 """
 
@@ -37,9 +35,10 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
 
     try:
-        client = genai.Client(api_key=api_key, http_options={"timeout": 60000})
-        chat = client.chats.create(
+        client = genai.Client(api_key=api_key, http_options={"timeout": 45})
+        response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
+            contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
@@ -54,7 +53,6 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
                 ],
             ),
         )
-        response = chat.send_message(prompt)
         return response.text or "Empty response from model."
     except Exception as e:
         return f"ERROR ({type(e).__name__}): {e}"

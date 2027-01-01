@@ -71,9 +71,12 @@ def search_pubmed(query: str, max_results: int = 3) -> str:
 
 def fetch_uniprot_protein(query: str) -> str:
     """Search live UniProtKB for a protein by gene/protein name or accession ID and return function summary."""
-    host = ".".join(["rest", "uniprot", "org"])
+    host = "rest.uniprot.org"
     url = f"https://{host}/uniprotkb/search"
-    formatted_query = f"{query} and reviewed:true" if ":" not in query else query
+    if ":" in query:
+        formatted_query = query
+    else:
+        formatted_query = f"(gene_exact:{query} or accession:{query}) and organism_id:9606 and reviewed:true"
     try:
         response = requests.get(
             url,
@@ -86,7 +89,7 @@ def fetch_uniprot_protein(query: str) -> str:
         if not results and formatted_query != query:
             response = requests.get(
                 url,
-                params={"query": query, "format": "json", "size": 1},
+                params={"query": f"({query}) and reviewed:true", "format": "json", "size": 1},
                 timeout=10,
             )
             response.raise_for_status()
