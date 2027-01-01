@@ -11,14 +11,15 @@ Modular bioinformatics agent built with Python, `uv`, and the Google GenAI SDK (
 ## Architecture
 
 ```mermaid
-flowchart LR
-    U[User Prompt] --> A[Gemini Agent<br/>Strict Tool-Grounding]
+flowchart TB
+    U[User Prompt] --> ORCH{Multi-Agent Orchestrator<br/><i>Later: Planner • Analyst • Critic</i>}
+    ORCH --> A[Phase 0: Gemini Core Agent<br/><i>Strict Tool-Grounding • uv • CI</i>]
 
     subgraph P1 [Phase 1: Literature & Databases]
         T1[PubMed Entrez]
         T2[UniProtKB API]
         T3[Biomedical RAG]
-        KB[(Local KB JSON)]
+        KB[(Self-Updating KB JSON)]
         T1 -- Auto-index --> KB
         KB --> T3
     end
@@ -29,10 +30,43 @@ flowchart LR
         T6[TCGA Subtype Classifier]
     end
 
+    subgraph P3 [Phase 3: Proteins & Structure]
+        T7[AlphaFold DB Lookup]
+        T8[ESM Protein Embeddings]
+    end
+
+    subgraph P4 [Phase 4: Drug Discovery]
+        T9[RDKit Descriptors]
+        T10[ChEMBL Bioactivity]
+        T11[ADMET Prediction]
+    end
+
+    subgraph P5 [Phase 5: Synthetic Biology]
+        T12[CRISPR Guide Design]
+        T13[PCR Primer Design]
+    end
+
+    subgraph P6 [Phase 6: Quantum Module]
+        T14[VQE Solver: H₂ & LiH]
+        T15[Quantum Kernel Classifier]
+        T16[Classical ML Baseline]
+        T15 <-- Honest Benchmark --> T16
+    end
+
+    subgraph FUT [Later Extensions]
+        T17[Single-Cell Scanpy]
+        T18[Metagenomics Profiling]
+    end
+
     A --> P1
     A --> P2
-    P1 --> R[Grounded Response]
-    P2 --> R
+    A --> P3
+    A --> P4
+    A --> P5
+    A --> P6
+    A -. Planned .-> FUT
+
+    P1 & P2 & P3 & P4 & P5 & P6 --> R[Grounded Scientific Response<br/><i>+ Eval Suite & Kaggle Notebooks</i>]
 ```
 
 ## Evaluation Results
