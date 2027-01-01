@@ -13,9 +13,9 @@ Evaluated against a 9-task bioinformatics benchmark covering DNA sequence analys
 
 ## Project Roadmap & Status
 
-* **Phase 0 â€” Project & CI Setup:** Complete (`uv`, `ruff`, `pytest`, GitHub Actions CI)
-* **Phase 1 â€” Genomics & Literature Tools:** Complete (Live evals passing at 100%)
-* **Phase 2 â€” Multi-Tool Orchestration & Evals:** Complete (Live & mock eval suites passing)
+* **Phase 0 ” Project & CI Setup:** Complete (`uv`, `ruff`, `pytest`, GitHub Actions CI)
+* **Phase 1 ” Genomics & Literature Tools:** Complete (Live evals passing at 100%)
+* **Phase 2 ” Multi-Tool Orchestration & Evals:** Complete (Live & mock eval suites passing)
 
 ## Capabilities & Tools
 
