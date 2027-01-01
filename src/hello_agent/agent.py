@@ -1,4 +1,5 @@
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -36,25 +37,30 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
     if not api_key or not use_live:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
 
-    try:
-        client = genai.Client(api_key=api_key, http_options={"timeout": 90})
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
-                tools=[
-                    get_system_status,
-                    search_pubmed,
-                    fetch_uniprot_protein,
-                    query_biomedical_rag,
-                    analyze_sequence,
-                    analyze_differential_expression,
-                    predict_cancer_subtype,
-                ],
-            ),
-        )
-        return response.text or "Empty response from model."
-    except Exception as e:
-        return f"ERROR ({type(e).__name__}): {e}"
+    last_error = ""
+    for attempt in range(3):
+        try:
+            client = genai.Client(api_key=api_key, http_options={"timeout": 60})
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
+                    tools=[
+                        get_system_status,
+                        search_pubmed,
+                        fetch_uniprot_protein,
+                        query_biomedical_rag,
+                        analyze_sequence,
+                        analyze_differential_expression,
+                        predict_cancer_subtype,
+                    ],
+                ),
+            )
+            return response.text or "Empty response from model."
+        except Exception as e:
+            last_error = f"ERROR ({type(e).__name__}): {e}"
+            if attempt < 2:
+                time.sleep(2)
+    return last_error
