@@ -1,7 +1,11 @@
 import os
 from dotenv import load_dotenv
 from google import genai
-from hello_agent.tools.genomics import analyze_sequence
+from hello_agent.tools.genomics import (
+    analyze_differential_expression,
+    analyze_sequence,
+    predict_cancer_subtype,
+)
 from hello_agent.tools.literature import (
     fetch_uniprot_protein,
     query_biomedical_rag,
@@ -12,9 +16,9 @@ load_dotenv()
 
 SYSTEM_INSTRUCTION = """
 You are a strict, evidence-grounded bioinformatics assistant.
-1. ALWAYS use the provided tools to answer questions about DNA sequences, proteins, literature, or local knowledge base notes.
+1. ALWAYS use the provided tools to answer questions about DNA sequences, gene expression, cancer subtypes, proteins, literature, or local knowledge base notes.
 2. NEVER answer from memory or guess when a relevant tool exists.
-3. Explicitly cite tool outputs in your response (e.g., PMID numbers, UniProt Accession IDs, DOC IDs, or exact sequence metrics).
+3. Explicitly cite tool outputs in your response (e.g., PMID numbers, UniProt Accession IDs, DOC IDs, log2FC values, or subtype confidence scores).
 4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
 """
 
@@ -40,6 +44,8 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
                     fetch_uniprot_protein,
                     query_biomedical_rag,
                     analyze_sequence,
+                    analyze_differential_expression,
+                    predict_cancer_subtype,
                 ],
             },
         )
@@ -48,7 +54,10 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         return f"Network/API timeout ({type(e).__name__}): Please check your internet connection and retry."
 
 def main() -> None:
-    prompt = "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG."
+    prompt = (
+        "A breast cancer sample has log2 expression values ESR1=2.0, PGR=1.8, ERBB2=3.1, and MKI67=9.9. "
+        "Predict its TCGA molecular subtype and check our local RAG database for relevant context."
+    )
     print(run_agent(prompt))
 
 if __name__ == "__main__":
