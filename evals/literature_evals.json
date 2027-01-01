@@ -28,5 +28,17 @@
     "category": "multi-tool",
     "prompt": "Check our local biomedical RAG notes on TP53 and also fetch its UniProt accession.",
     "expected_keywords": ["TP53", "P04637"]
+  },
+  {
+    "id": "EVAL-006",
+    "category": "genomics",
+    "prompt": "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG and report its length and GC content.",
+    "expected_keywords": ["39", "56.41"]
+  },
+  {
+    "id": "EVAL-007",
+    "category": "genomics",
+    "prompt": "What is the reverse complement and translation of ATGCGT?",
+    "expected_keywords": ["ACGCAT", "MR"]
   }
 ]
