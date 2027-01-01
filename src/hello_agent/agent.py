@@ -1,4 +1,5 @@
-﻿import os
+import functools
+import os
 import time
 
 from dotenv import load_dotenv
@@ -32,6 +33,35 @@ def get_system_status() -> str:
     return "All systems operational."
 
 
+MODEL = "gemini-3.5-flash-lite"
+TOOL_CALLS: list[str] = []
+
+
+def _tracked(fn):
+    """Wrap a tool so every call is recorded; lets evals verify the agent really used it."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        TOOL_CALLS.append(fn.__name__)
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+TOOLS = [
+    _tracked(fn)
+    for fn in (
+        get_system_status,
+        search_pubmed,
+        fetch_uniprot_protein,
+        query_biomedical_rag,
+        analyze_sequence,
+        analyze_differential_expression,
+        predict_cancer_subtype,
+    )
+]
+
+
 def run_agent(prompt: str, use_live: bool = True) -> str:
     if not use_live:
         return f"Mock Agent Response to: '{prompt}' | Status: {get_system_status()}"
@@ -45,20 +75,12 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         try:
             client = genai.Client(api_key=api_key, http_options={"timeout": 60_000})
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model=MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
                     thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
-                    tools=[
-                        get_system_status,
-                        search_pubmed,
-                        fetch_uniprot_protein,
-                        query_biomedical_rag,
-                        analyze_sequence,
-                        analyze_differential_expression,
-                        predict_cancer_subtype,
-                    ],
+                    tools=TOOLS,
                 ),
             )
             return response.text or "Empty response from model."

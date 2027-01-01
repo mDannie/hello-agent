@@ -3,30 +3,39 @@
     "id": "EVAL-001",
     "category": "rag",
     "prompt": "According to our local biomedical knowledge base, what gene is mutated in over 80% of triple-negative breast cancer cases?",
-    "expected_keywords": ["TP53", "triple-negative"]
+    "expected_keywords": ["TP53", "triple-negative"],
+    "expected_tools": ["query_biomedical_rag"],
+    "direct_call": {
+      "tool": "query_biomedical_rag",
+      "args": {"question": "According to our local biomedical knowledge base, what gene is mutated in over 80% of triple-negative breast cancer cases?"}
+    }
   },
   {
     "id": "EVAL-002",
     "category": "uniprot",
-    "prompt": "Look up human TP53 in UniProt. What is its UniProt accession ID?",
-    "expected_keywords": ["P04637"]
+    "prompt": "Look up the UniProt accession and function for TP53.",
+    "expected_keywords": ["P04637"],
+    "expected_tools": ["fetch_uniprot_protein"]
   },
   {
     "id": "EVAL-003",
     "category": "uniprot",
-    "prompt": "Look up human BRCA1 in UniProt. What is its UniProt accession ID and organism?",
-    "expected_keywords": ["P38398", "Homo sapiens"]
+    "prompt": "Find the UniProt entry for human BRCA1.",
+    "expected_keywords": ["P38398", "Homo sapiens"],
+    "expected_tools": ["fetch_uniprot_protein"]
   },
   {
     "id": "EVAL-004",
     "category": "pubmed",
-    "prompt": "Search PubMed for 1 paper on 'CRISPR Cas9' and provide its PMID.",
-    "expected_keywords": ["PMID"]
+    "prompt": "Search PubMed for recent articles on KRAS G12C inhibitors and cite a PMID.",
+    "expected_keywords": ["PMID"],
+    "expected_tools": ["search_pubmed"]
   },
   {
     "id": "EVAL-005",
     "category": "multi-tool",
-    "prompt": "Check our local biomedical RAG notes on TP53 and also fetch its UniProt accession.",
-    "expected_keywords": ["TP53", "P04637"]
+    "prompt": "Check our local knowledge base for TP53 in breast cancer, and also fetch its UniProt accession ID.",
+    "expected_keywords": ["TP53", "P04637"],
+    "expected_tools": ["query_biomedical_rag", "fetch_uniprot_protein"]
   }
 ]

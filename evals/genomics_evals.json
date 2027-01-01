@@ -3,24 +3,44 @@
     "id": "EVAL-006",
     "category": "genomics-seq",
     "prompt": "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG and report its length and GC content.",
-    "expected_keywords": ["39", "56.41"]
+    "expected_keywords": ["39", "56.41"],
+    "expected_tools": ["analyze_sequence"],
+    "direct_call": {
+      "tool": "analyze_sequence",
+      "args": {"seq": "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"}
+    }
   },
   {
     "id": "EVAL-007",
     "category": "genomics-seq",
     "prompt": "What is the reverse complement and translation of ATGCGT?",
-    "expected_keywords": ["ACGCAT", "MR"]
+    "expected_keywords": ["ACGCAT", "MR"],
+    "expected_tools": ["analyze_sequence"],
+    "direct_call": {
+      "tool": "analyze_sequence",
+      "args": {"seq": "ATGCGT"}
+    }
   },
   {
     "id": "EVAL-008",
     "category": "genomics-de",
-    "prompt": "Run differential expression analysis on {\"ERBB2\": {\"tumor\": [9.1, 9.5, 9.3], \"normal\": [3.2, 3.0, 3.4]}} and state whether it is upregulated or downregulated.",
-    "expected_keywords": ["UPREGULATED", "log2FC"]
+    "prompt": "Run differential expression analysis on {\"ERBB2\": {\"tumor\": [12.5, 13.1, 12.8], \"normal\": [6.1, 5.9, 6.4]}} and state whether it is upregulated or downregulated.",
+    "expected_keywords": ["UPREGULATED", "log2FC"],
+    "expected_tools": ["analyze_differential_expression"],
+    "direct_call": {
+      "tool": "analyze_differential_expression",
+      "args": {"expression_json": "{\"ERBB2\": {\"tumor\": [12.5, 13.1, 12.8], \"normal\": [6.1, 5.9, 6.4]}}"}
+    }
   },
   {
     "id": "EVAL-009",
     "category": "subtype-demo",
     "prompt": "Predict the breast cancer molecular subtype for ESR1=2.0, PGR=1.8, ERBB2=3.1, MKI67=9.9.",
-    "expected_keywords": ["Basal-like"]
+    "expected_keywords": ["Basal-like"],
+    "expected_tools": ["predict_cancer_subtype"],
+    "direct_call": {
+      "tool": "predict_cancer_subtype",
+      "args": {"esr1": 2.0, "pgr": 1.8, "erbb2": 3.1, "mki67": 9.9}
+    }
   }
 ]
