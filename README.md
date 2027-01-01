@@ -29,29 +29,23 @@ flowchart LR
         T6[TCGA Subtype Classifier]
     end
 
-    subgraph P3_6 [Phases 3–6: Planned Modules]
-        T7[Proteins: AlphaFold / ESM]
-        T8[Drug Discovery: RDKit / ChEMBL]
-        T9[SynBio: CRISPR / Primers]
-        T10[Quantum: Qiskit / PennyLane]
-    end
-
     A --> P1
     A --> P2
-    A -. Planned .-> P3_6
+    P1 --> R[Grounded Response]
+    P2 --> R
 ```
 
 ## Evaluation Results
 
 | Phase | Module | Tools Included | Eval Tasks | Score | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **Phase 0** | Core Agent, `uv`, CI | System status, strict grounding prompt | — | — | Complete |
+| **Phase 0** | Core Agent, `uv`, CI | System status, strict grounding prompt | 1 | 100% (1/1) | Complete |
 | **Phase 1** | Literature & Databases | PubMed Entrez, UniProtKB, Self-Updating RAG | 5 | 100% (5/5) | Complete |
-| **Phase 2** | Genomics & Transcriptomics | Sequence analysis, Differential expression, TCGA classifier | 4 | 100% (4/4) | In Progress |
-| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | — | — | Planned |
-| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | — | — | Planned |
-| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | — | — | Planned |
-| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | — | — | Planned |
+| **Phase 2** | Genomics & Transcriptomics | Sequence analysis, Differential expression, TCGA classifier | 4 | 100% (4/4) | Complete |
+| **Phase 3** | Proteins & Structure | AlphaFold DB lookup, ESM embeddings | 3 | 0% (0/3) *(Target: 100%)* | Planned |
+| **Phase 4** | Drug Discovery | RDKit, ChEMBL, ADMET property prediction | 3 | 0% (0/3) *(Target: 100%)* | Planned |
+| **Phase 5** | Synthetic Biology | CRISPR guide design, Primer design | 3 | 0% (0/3) *(Target: 100%)* | Planned |
+| **Phase 6** | Quantum Module | VQE ($H_2$, $LiH$) & Quantum Kernel vs. Classical Baseline | 3 | 0% (0/3) *(Target: 100%)* | Planned |
 
 ## Setup & Run
 1. **Clone the repository:**
