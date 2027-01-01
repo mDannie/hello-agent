@@ -25,6 +25,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 | :--- | :--- | :--- | :---: |
 | **Literature & Retrieval** | `EVAL-001` – `EVAL-005` | Keyword Retrieval, UniProt API, PubMed Entrez, Multi-tool | **5 / 5 (100.0%)** |
 | **Genomics & Subtyping** | `EVAL-006` – `EVAL-009` | DNA GC/Translation, Differential Expression, 4-Gene Subtype Demo | **4 / 4 (100.0%)** |
+| **Proteins & Structure** | `EVAL-010` – `EVAL-012` | AlphaFold lookup, UniProt-to-AlphaFold chaining, invalid accession handling | **3 / 3 (100.0%)** |
 | **Total Live Benchmark** | **`EVAL-001` – `EVAL-009`** | **All 6 Bioinformatics Tools** | **9 / 9 (100.0%)** |
 
 *Live evals check both the expected keywords and that the expected tool was actually called. Each run is saved in `evals/results/`. CI runs 5 deterministic offline checks (genomics tools and local retrieval); the 4 network-dependent evals run live only.*
@@ -36,6 +37,7 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 | **Phase 0** | Core Agent, `uv`, `ruff`, CI | — | — | Complete |
 | **Phase 1** | Literature & Databases (PubMed, UniProt, Keyword Retrieval) | 5 | **100% (5/5)** | Complete |
 | **Phase 2** | Genomics & Transcriptomics (Biopython, Welch's *t*-test, 4-Gene Demo) | 4 | **100% (4/4)** | Complete |
+| **Phase 3a** | Proteins & Structure (AlphaFold DB lookup) | 3 | **100% (3/3)** | Complete |
 
 ## Capabilities & Tools
 
@@ -48,6 +50,9 @@ Evaluated against a 9-task bioinformatics benchmark (`evals/literature_evals.jso
 * **`search_pubmed`**: Queries live NCBI PubMed via `Bio.Entrez` and indexes retrieved abstracts into a local JSON knowledge base.
 * **`fetch_uniprot_protein`**: Queries the live UniProtKB REST API (`rest.uniprot.org/uniprotkb/search`), prioritizing reviewed human (`organism_id:9606`) gene/accession matches.
 * **`query_biomedical_rag`**: Performs **keyword-overlap retrieval** across the local JSON knowledge base (`data/biomedical_kb.json`).
+
+### Protein Tools (`src/hello_agent/tools/proteins.py`)
+* **`get_alphafold_structure`**: Queries the AlphaFold DB prediction API for a UniProt accession and reports mean pLDDT confidence, model version and download links. Structure files are not downloaded.
 
 ## Setup & Installation
 

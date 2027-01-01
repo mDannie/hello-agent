@@ -1,0 +1,23 @@
+[
+  {
+    "id": "EVAL-010",
+    "category": "structure",
+    "prompt": "What is the AlphaFold mean pLDDT confidence for UniProt accession P04637?",
+    "expected_keywords": ["P04637", "pLDDT"],
+    "expected_tools": ["get_alphafold_structure"]
+  },
+  {
+    "id": "EVAL-011",
+    "category": "multi-tool",
+    "prompt": "Find the human BRCA1 protein in UniProt, then report its AlphaFold mean pLDDT.",
+    "expected_keywords": ["P38398", "pLDDT"],
+    "expected_tools": ["fetch_uniprot_protein", "get_alphafold_structure"]
+  },
+  {
+    "id": "EVAL-012",
+    "category": "structure",
+    "prompt": "Does AlphaFold have a predicted structure for the accession ZZZZZZ? Say clearly if it cannot be looked up.",
+    "expected_keywords": ["valid"],
+    "expected_tools": ["get_alphafold_structure"]
+  }
+]
