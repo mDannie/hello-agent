@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1
+- Fixed `hello-agent` CLI entry point (`cli.py`) to forward command-line prompt arguments to `run_agent` instead of running a hardcoded query
+- Silenced Hugging Face pooler initialization warning in `embeddings.py` (`add_pooling_layer=False`)
+- Updated `README.md` Mermaid diagram, `13/13` benchmark table, and expanded 8-pair ESM-2 cosine similarity calibration table
+- Committed latest `13/13` live evaluation run log
+
 ## v0.3.0
 - Added AlphaFold DB structure metadata & pLDDT confidence lookup tool (`get_alphafold_structure`)
 - Added optional ESM-2 (`facebook/esm2_t6_8M_UR50D`) protein sequence embedding comparison tool (`compare_protein_sequences`) under `--extra esm`

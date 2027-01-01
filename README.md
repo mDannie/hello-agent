@@ -61,11 +61,16 @@ Evaluated against a 13-task bioinformatics benchmark (`evals/literature_evals.js
 #### ESM-2 Cosine Similarity Reference Calibration (`facebook/esm2_t6_8M_UR50D`)
 Because mean-pooled protein embeddings compress sequence-level signal, raw cosine similarities sit near `0.90-1.00` even for unrelated or shuffled sequences:
 
-| Comparison Pair | Lengths | Cosine Similarity | Interpretation |
-| :--- | :---: | :---: | :--- |
-| **Related:** Human p53 vs. Mouse p53 | 393 aa vs. 390 aa | **0.993** | True homologs |
-| **Distant:** Human p53 vs. Human Insulin | 393 aa vs. 110 aa | **0.919** | Unrelated proteins |
-| **Control:** Human p53 vs. Shuffled p53 (seed 42) | 393 aa vs. 393 aa | **0.955** | Amino-acid composition baseline |
+| Comparison Pair | Cosine Similarity | Category |
+| :--- | :---: | :--- |
+| Orthologs: Human p53 vs. Mouse p53 | **0.993** | Close vertebrate homologs |
+| Paralogs: Human HBA1 vs. Human HBB | **0.988** | Globin family paralogs |
+| Unrelated: Human p53 vs. Human Insulin | **0.919** | Unrelated proteins |
+| Unrelated: Human p53 vs. Human Ubiquitin | **0.787** | Unrelated proteins |
+| Unrelated: Human HBB vs. Human Insulin | **0.859** | Unrelated proteins |
+| Unrelated: Human HBA1 vs. Ubiquitin | **0.770** | Unrelated proteins |
+| Control: Human p53 vs. Shuffled p53 | **0.952** | Composition-matched control |
+| Control: Human HBB vs. Shuffled HBB | **0.968** | Composition-matched control |
 
 ## Setup & Installation
 

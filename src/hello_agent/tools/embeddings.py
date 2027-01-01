@@ -10,7 +10,7 @@ def _load_esm():
     from transformers import AutoModel, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-    model = AutoModel.from_pretrained(MODEL_NAME)
+    model = AutoModel.from_pretrained(MODEL_NAME, add_pooling_layer=False)
     model.eval()
     return tokenizer, model
 
