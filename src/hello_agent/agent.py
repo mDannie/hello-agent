@@ -1,4 +1,5 @@
 import functools
+import logging
 import os
 import time
 
@@ -20,6 +21,7 @@ from hello_agent.tools.literature import (
 from hello_agent.tools.proteins import get_alphafold_structure
 
 load_dotenv()
+logging.getLogger("google_genai").setLevel(logging.ERROR)
 
 SYSTEM_INSTRUCTION = """
 You are a strict, evidence-grounded bioinformatics assistant.

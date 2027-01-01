@@ -13,6 +13,8 @@ flowchart LR
     Agent --> UniProt[UniProtKB REST API]
     Agent --> RAG[Keyword Retrieval]
     Agent --> Genomics[Genomics Tools<br/>Biopython · SciPy · 4-Gene Demo RF]
+    B --> AlphaFold[AlphaFold DB API]
+    B --> ESM[ESM-2 Comparison<br/>optional extra]
     PubMed -->|Auto-Index| KB[(Local KB JSON)]
     KB --> RAG
 ```
@@ -26,7 +28,8 @@ Evaluated against a 13-task bioinformatics benchmark (`evals/literature_evals.js
 | **Literature & Retrieval** | `EVAL-001` – `EVAL-005` | Keyword Retrieval, UniProt API, PubMed Entrez, Multi-tool | **5 / 5 (100.0%)** |
 | **Genomics & Subtyping** | `EVAL-006` – `EVAL-009` | DNA GC/Translation, Differential Expression, 4-Gene Subtype Demo | **4 / 4 (100.0%)** |
 | **Proteins & Structure** | `EVAL-010` – `EVAL-012` | AlphaFold lookup, UniProt-to-AlphaFold chaining, invalid accession handling | **3 / 3 (100.0%)** |
-| **Total Live Benchmark** | **`EVAL-001` – `EVAL-009`** | **All 6 Bioinformatics Tools** | **9 / 9 (100.0%)** |
+| **Protein Embeddings (optional)** | `EVAL-013` | ESM-2 sequence comparison (`--extra esm`) | **1 / 1 (100.0%)** |
+| **Total Live Benchmark** | **`EVAL-001` ? `EVAL-013`** | **All 8 Bioinformatics Tools** | **13 / 13 (100.0%)** |
 
 *Live evals check both the expected keywords and that the expected tool was actually called. Each run is saved in `evals/results/`. CI runs 5 deterministic offline checks (genomics tools and local retrieval); the 8 network- or optional-extra-dependent evals run live (with `EVAL-013` skipped automatically when `--extra esm` is not installed).*
 
