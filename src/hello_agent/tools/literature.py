@@ -111,7 +111,9 @@ def fetch_uniprot_protein(query: str) -> str:
     if is_accession:
         targeted_queries = [f"accession:{cleaned.upper()}"]
     else:
-        gene_candidate = re.sub(r"\b(human|homo sapiens|protein|gene)\b", "", cleaned, flags=re.IGNORECASE).strip()
+        gene_candidate = re.sub(
+            r"\b(human|homo sapiens|protein|gene)\b", "", cleaned, flags=re.IGNORECASE
+        ).strip()
         targeted_queries = [
             f"gene_exact:{gene_candidate} AND organism_id:9606 AND reviewed:true",
             f"({cleaned}) AND organism_id:9606 AND reviewed:true",
@@ -120,18 +122,25 @@ def fetch_uniprot_protein(query: str) -> str:
 
     try:
         results = []
+        last_error = None
         for q in targeted_queries:
-            response = requests.get(
-                url,
-                params={"query": q, "format": "json", "size": 1},
-                timeout=15,
-            )
-            response.raise_for_status()
+            try:
+                response = requests.get(
+                    url,
+                    params={"query": q, "format": "json", "size": 1},
+                    timeout=15,
+                )
+                response.raise_for_status()
+            except requests.RequestException as exc:
+                last_error = exc
+                continue
             results = response.json().get("results", [])
             if results:
                 break
 
         if not results:
+            if last_error is not None:
+                raise last_error
             return f"No UniProt entry found for '{query}'."
 
         entry = results[0]
