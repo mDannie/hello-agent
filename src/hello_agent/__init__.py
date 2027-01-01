@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from google import genai
+from hello_agent.tools.genomics import analyze_sequence
 from hello_agent.tools.literature import (
     fetch_uniprot_protein,
     query_biomedical_rag,
@@ -8,6 +9,14 @@ from hello_agent.tools.literature import (
 )
 
 load_dotenv()
+
+SYSTEM_INSTRUCTION = """
+You are a strict, evidence-grounded bioinformatics assistant.
+1. ALWAYS use the provided tools to answer questions about DNA sequences, proteins, literature, or local knowledge base notes.
+2. NEVER answer from memory or guess when a relevant tool exists.
+3. Explicitly cite tool outputs in your response (e.g., PMID numbers, UniProt Accession IDs, DOC IDs, or exact sequence metrics).
+4. If a tool fails, returns an error, or finds no matching records, state that clearly and refuse to fabricate an answer.
+"""
 
 def get_system_status() -> str:
     """Check if the agent system and tools are operational."""
@@ -24,11 +33,13 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
             model="gemini-3.5-flash-lite",
             contents=prompt,
             config={
+                "system_instruction": SYSTEM_INSTRUCTION,
                 "tools": [
                     get_system_status,
                     search_pubmed,
                     fetch_uniprot_protein,
                     query_biomedical_rag,
+                    analyze_sequence,
                 ],
             },
         )
@@ -37,12 +48,8 @@ def run_agent(prompt: str, use_live: bool = True) -> str:
         return f"Network/API timeout ({type(e).__name__}): Please check your internet connection and retry."
 
 def main() -> None:
-    prompt = (
-        "Check our local biomedical RAG notes on TP53, fetch the human TP53 protein "
-        "summary from UniProt, and find 2 recent PubMed papers on TP53 in breast cancer."
-    )
+    prompt = "Analyze the DNA sequence ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG."
     print(run_agent(prompt))
 
 if __name__ == "__main__":
     main()
-    
